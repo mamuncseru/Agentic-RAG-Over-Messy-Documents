@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+data/raw_pdfs/*.pdf
+data/index/
+runs/
+.fastembed_cache/
+*.egg-info/
+build/
+dist/
