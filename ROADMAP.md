@@ -55,4 +55,4 @@ as `ANTHROPIC_API_KEY` is set.
       answers (answerable, table-lookup, multi-doc, and unanswerable-by-design), plus an
       eval runner: offline heuristic grading (citation + key-fact checks) and an optional
       LLM-judge mode for live runs.
-- [ ] **Phase 7 — Polish**: README walkthrough, offline demo script, full test pass.
+- [x] **Phase 7 — Polish**: README walkthrough, offline demo script, full test pass.
