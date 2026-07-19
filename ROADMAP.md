@@ -49,7 +49,7 @@ as `ANTHROPIC_API_KEY` is set.
       grading, query rewriting on low-relevance results, answer generation with
       chunk-level citations, refusal when confidence is low. Tests with a mocked
       Anthropic client.
-- [ ] **Phase 5 — Pipeline & CLI**: orchestrator wiring the steps with per-run JSONL
+- [x] **Phase 5 — Pipeline & CLI**: orchestrator wiring the steps with per-run JSONL
       trace; `ingest` and `ask` CLI commands.
 - [ ] **Phase 6 — Eval set**: 30 questions over the sample corpus with graded gold
       answers (answerable, table-lookup, multi-doc, and unanswerable-by-design), plus an
