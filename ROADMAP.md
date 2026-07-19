@@ -41,7 +41,7 @@ as `ANTHROPIC_API_KEY` is set.
       tables (`page.find_tables()`), renders them as markdown chunks kept atomic, strips
       repeating headers/footers, and chunks prose by layout blocks with overlap. Unit
       tests over the generated corpus.
-- [ ] **Phase 3 — Hybrid search**: embedded Qdrant collection (dense vectors) + BM25
+- [x] **Phase 3 — Hybrid search**: embedded Qdrant collection (dense vectors) + BM25
       index over the same chunks, fused with Reciprocal Rank Fusion; embedder protocol
       with FastEmbed default and a deterministic hashing fallback for offline
       environments. Unit tests.
