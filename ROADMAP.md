@@ -33,7 +33,7 @@ as `ANTHROPIC_API_KEY` is set.
 
 - [x] **Phase 0 — Scaffold**: git repo, venv, deps, package skeleton (`src/agentic_rag`),
       config, `.env.example`, this roadmap.
-- [ ] **Phase 1 — Messy sample corpus**: `scripts/make_sample_pdfs.py` generates a small
+- [x] **Phase 1 — Messy sample corpus**: `scripts/make_sample_pdfs.py` generates a small
       folder of deliberately messy PDFs with PyMuPDF (multi-column text, tables that span
       rows, footers/headers, inconsistent formatting) so the whole pipeline is exercisable
       offline; real PDFs can be dropped into `data/raw_pdfs/` at any time.
