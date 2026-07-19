@@ -37,7 +37,7 @@ as `ANTHROPIC_API_KEY` is set.
       folder of deliberately messy PDFs with PyMuPDF (multi-column text, tables that span
       rows, footers/headers, inconsistent formatting) so the whole pipeline is exercisable
       offline; real PDFs can be dropped into `data/raw_pdfs/` at any time.
-- [ ] **Phase 2 — Table-aware extraction & chunking**: PyMuPDF extraction that detects
+- [x] **Phase 2 — Table-aware extraction & chunking**: PyMuPDF extraction that detects
       tables (`page.find_tables()`), renders them as markdown chunks kept atomic, strips
       repeating headers/footers, and chunks prose by layout blocks with overlap. Unit
       tests over the generated corpus.
