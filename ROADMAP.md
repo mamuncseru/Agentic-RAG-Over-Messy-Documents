@@ -51,7 +51,7 @@ as `ANTHROPIC_API_KEY` is set.
       Anthropic client.
 - [x] **Phase 5 — Pipeline & CLI**: orchestrator wiring the steps with per-run JSONL
       trace; `ingest` and `ask` CLI commands.
-- [ ] **Phase 6 — Eval set**: 30 questions over the sample corpus with graded gold
+- [x] **Phase 6 — Eval set**: 30 questions over the sample corpus with graded gold
       answers (answerable, table-lookup, multi-doc, and unanswerable-by-design), plus an
       eval runner: offline heuristic grading (citation + key-fact checks) and an optional
       LLM-judge mode for live runs.
