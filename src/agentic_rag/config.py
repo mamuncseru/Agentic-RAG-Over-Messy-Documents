@@ -24,6 +24,7 @@ class Config:
     # agent behaviour
     max_rewrites: int = 2
     max_answer_tokens: int = 2000
+    min_confidence: float = 0.4
 
     @property
     def raw_pdf_dir(self) -> Path:

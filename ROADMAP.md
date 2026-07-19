@@ -45,7 +45,7 @@ as `ANTHROPIC_API_KEY` is set.
       index over the same chunks, fused with Reciprocal Rank Fusion; embedder protocol
       with FastEmbed default and a deterministic hashing fallback for offline
       environments. Unit tests.
-- [ ] **Phase 4 — Agentic layer**: structured-output steps — retrieval decision, relevance
+- [x] **Phase 4 — Agentic layer**: structured-output steps — retrieval decision, relevance
       grading, query rewriting on low-relevance results, answer generation with
       chunk-level citations, refusal when confidence is low. Tests with a mocked
       Anthropic client.
