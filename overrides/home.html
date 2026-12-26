@@ -1,0 +1,237 @@
+{% extends "main.html" %}
+
+{% block content %}
+<style>
+  /* Landing page only: let the sections run edge to edge. */
+  .md-content__inner { margin: 0 !important; padding: 0 !important; max-width: 100% !important; }
+  .md-content__inner::before { display: none; }
+  .md-main__inner.md-grid { margin-top: 0 !important; max-width: 100% !important; }
+  .md-content { max-width: 100% !important; }
+</style>
+
+{# ══════════════════════════════════════════════════════════════
+   HERO
+══════════════════════════════════════════════════════════════ #}
+<section class="ag-hero">
+  <div class="ag-hero__inner">
+    <div>
+      <span class="ag-badge">Project #3 · Agentic RAG</span>
+      <h1>Agentic RAG over<br><em>messy real documents.</em></h1>
+      <p class="ag-hero__sub">
+        A framework-free agentic RAG pipeline over a folder of PDFs, built on
+        the raw Anthropic SDK. It extracts ruled tables atomically as markdown,
+        strips repeating headers and footers, searches with hybrid BM25 +
+        embedded Qdrant vectors, grades retrieval, rewrites weak queries, cites
+        at chunk level, and refuses when ungrounded.
+      </p>
+      <div class="ag-hero__actions">
+        <a href="getting-started/" class="ag-btn ag-btn--primary">Get started →</a>
+        <a href="results/" class="ag-btn ag-btn--outline">See the results</a>
+      </div>
+    </div>
+    <div class="ag-hero__code">
+      <div class="ag-window">
+        <div class="ag-window__bar">
+          <span class="ag-window__dot"></span><span class="ag-window__dot"></span><span class="ag-window__dot"></span>
+          <span class="ag-window__title">python examples/offline_demo.py · 4 PDFs, 29 chunks</span>
+        </div>
+<pre><span class="cm"># 1. happy path — atomic table chunk cited</span>
+<span class="kw">Q1:</span> Northwind Generation revenue in FY2024?
+<span class="hl"><span class="ok">answered</span> (0.93)  $502.3M [northwind_...#p1.t0]</span>
+<span class="cm"># 2. rewrite path — 1st grade low, rewritten</span>
+<span class="kw">Q2:</span> Old lead pipes left in Alder Creek?
+<span class="num">rewrite →</span> "lead service line inventory..."
+<span class="hl"><span class="ok">answered</span> (0.88)  112 lines [alder_creek...#p1.c3]</span>
+<span class="cm"># 3. refusal path — 2 rewrites exhausted</span>
+<span class="kw">Q3:</span> Northwind total revenue in FY2021?
+<span class="lo"><span class="bad">refused</span>  no pre-2022 data after 3 queries</span></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ══════════════════════════════════════════════════════════════
+   THE QUESTION
+══════════════════════════════════════════════════════════════ #}
+<section class="ag-section">
+  <div class="ag-section__inner">
+    <div class="ag-section__label">The question</div>
+    <h2>What does it take for RAG to behave like an agent, not a lookup?</h2>
+    <div class="ag-question">
+      Naive RAG splits tables in half, retrieves on-topic paragraphs that lack
+      the asked-for number, and confidently hallucinates citations when the
+      corpus has no answer. Can a small, framework-free loop fix all four?
+    </div>
+    <p class="ag-section__desc">
+      Every step in this pipeline is one Pydantic-validated
+      <code>messages.parse</code> call on the raw Anthropic SDK
+      (<code>claude-opus-4-8</code> with adaptive thinking), paired with
+      table-aware PyMuPDF extraction and hybrid BM25 + embedded Qdrant search.
+      Every run writes a full JSONL/JSON/Markdown audit trace, and the entire
+      test suite, demo, and retrieval evaluation run offline without an API key.
+    </p>
+  </div>
+</section>
+
+{# ══════════════════════════════════════════════════════════════
+   DESIGN PRINCIPLES
+══════════════════════════════════════════════════════════════ #}
+<section class="ag-section ag-section--alt">
+  <div class="ag-section__inner">
+    <div class="ag-section__label">Design principles</div>
+    <h2>Four guarantees, enforced in code</h2>
+    <p class="ag-section__desc">
+      Built without orchestration frameworks so every prompt, schema, fallback,
+      and refusal condition is visible in a few hundred lines of Python.
+    </p>
+    <div class="ag-grid">
+      <div class="ag-card">
+        <div class="ag-card__icon">📊</div>
+        <h3>Atomic tables</h3>
+        <p>PyMuPDF's <code>find_tables()</code> renders ruled tables as markdown
+          chunks that are never split across boundaries, prefixed with document,
+          page, and section context while excluding duplicate cell text from prose.</p>
+      </div>
+      <div class="ag-card">
+        <div class="ag-card__icon">🔎</div>
+        <h3>Hybrid RRF search</h3>
+        <p>BM25 (<code>rank-bm25</code>) and dense cosine search in embedded
+          Qdrant are fused with Reciprocal Rank Fusion (<code>k = 60</code>).
+          FastEmbed runs locally with a deterministic hashing fallback offline.</p>
+      </div>
+      <div class="ag-card">
+        <div class="ag-card__icon">🧭</div>
+        <h3>Structured agent loop</h3>
+        <p>Decide whether to retrieve, grade whether the returned chunks
+          actually contain the asked-for fact, rewrite weak queries up to two
+          times, and draft an answer with chunk-level citations.</p>
+      </div>
+      <div class="ag-card">
+        <div class="ag-card__icon">🛡️</div>
+        <h3>Grounded refusal</h3>
+        <p>Hallucinated chunk IDs are stripped before returning. If no valid
+          citation survives, confidence is below <code>0.4</code>, or the grader
+          stays unsatisfied, the agent refuses rather than guessing.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ══════════════════════════════════════════════════════════════
+   FINDINGS
+══════════════════════════════════════════════════════════════ #}
+<section class="ag-section">
+  <div class="ag-section__inner">
+    <div class="ag-section__label">What the numbers say</div>
+    <h2>Verified offline on the 30-question corpus</h2>
+    <p class="ag-section__desc">
+      All 46 unit and integration tests pass offline, and the hybrid index
+      reaches 100% top-6 hit rate on the 24 answerable eval questions. Full
+      breakdown on the <a href="results/">results page</a>.
+    </p>
+    <div class="ag-grid">
+      <div class="ag-card">
+        <div class="ag-stat">100% <small>(24/24)</small></div>
+        <h3>Top-6 retrieval hit rate</h3>
+        <p>Both FastEmbed (<code>BAAI/bge-small-en-v1.5</code>) and the offline
+          hashing embedder place every gold document in top-6, with zero
+          multi-doc coverage misses.</p>
+      </div>
+      <div class="ag-card">
+        <div class="ag-stat">30 <small>questions</small></div>
+        <h3>Graded eval benchmark</h3>
+        <p>8 table-lookup, 12 single-fact, 4 multi-document (all gold docs
+          required), and 6 unanswerable-by-design questions where refusal is the
+          only passing outcome.</p>
+      </div>
+      <div class="ag-card">
+        <div class="ag-stat">29 <small>chunks</small></div>
+        <h3>4 messy sample PDFs</h3>
+        <p>23 prose chunks and 6 atomic markdown table chunks extracted from
+          documents with ruled tables, repeating headers/footers, two-column
+          text, and footnotes.</p>
+      </div>
+      <div class="ag-card">
+        <div class="ag-stat">46 <small>tests</small></div>
+        <h3>Fully offline test suite</h3>
+        <p>Covers corpus generation, table extraction, section-aware chunking,
+          hybrid Qdrant + BM25 search, all five refusal paths, trace artifacts,
+          and eval grading.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ══════════════════════════════════════════════════════════════
+   TUTORIALS
+══════════════════════════════════════════════════════════════ #}
+<section class="ag-section ag-section--alt">
+  <div class="ag-section__inner">
+    <div class="ag-section__label">Learn by doing</div>
+    <h2>Tutorials</h2>
+    <p class="ag-section__desc">Every tutorial runs offline on CPU with no API key required.</p>
+    <div class="ag-grid">
+      <a href="tutorials/table-extraction/" class="ag-tut">
+        <div class="ag-tut__head"><div class="ag-tut__num">Tutorial 01</div><h3>Table-aware PDF extraction</h3></div>
+        <div class="ag-tut__body">
+          <p>Extract elements from a messy PDF, strip repeating headers and
+            footers, and inspect how ruled tables become atomic markdown chunks.</p>
+          <div class="ag-tags"><span class="ag-tag">PyMuPDF</span><span class="ag-tag">Offline</span><span class="ag-tag">10 min</span></div>
+          <span class="ag-tut__link">Read tutorial →</span>
+        </div>
+      </a>
+      <a href="tutorials/hybrid-search/" class="ag-tut">
+        <div class="ag-tut__head"><div class="ag-tut__num">Tutorial 02</div><h3>Hybrid BM25 + Qdrant search</h3></div>
+        <div class="ag-tut__body">
+          <p>Build an embedded Qdrant + BM25 index, inspect dense vs. sparse
+            ranks, and see how Reciprocal Rank Fusion combines them.</p>
+          <div class="ag-tags"><span class="ag-tag">Qdrant</span><span class="ag-tag">BM25</span><span class="ag-tag">10 min</span></div>
+          <span class="ag-tut__link">Read tutorial →</span>
+        </div>
+      </a>
+      <a href="tutorials/agent-paths/" class="ag-tut">
+        <div class="ag-tut__head"><div class="ag-tut__num">Tutorial 03</div><h3>Walking all three agent paths</h3></div>
+        <div class="ag-tut__body">
+          <p>Run the happy, query-rewrite, and refusal paths with scripted
+            structured outputs, then watch citation validation block a
+            hallucinated chunk ID.</p>
+          <div class="ag-tags"><span class="ag-tag">Agent loop</span><span class="ag-tag">Offline</span><span class="ag-tag">15 min</span></div>
+          <span class="ag-tut__link">Read tutorial →</span>
+        </div>
+      </a>
+      <a href="tutorials/evaluation/" class="ag-tut">
+        <div class="ag-tut__head"><div class="ag-tut__num">Tutorial 04</div><h3>Evaluating retrieval and grading</h3></div>
+        <div class="ag-tut__body">
+          <p>Score the 30-question eval set with <code>--retrieval-only</code>
+            and inspect how heuristic key-fact and multi-doc citation grading
+            catch partial answers.</p>
+          <div class="ag-tags"><span class="ag-tag">Evaluation</span><span class="ag-tag">Offline</span><span class="ag-tag">10 min</span></div>
+          <span class="ag-tut__link">Read tutorial →</span>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+{# ══════════════════════════════════════════════════════════════
+   QUICK START
+══════════════════════════════════════════════════════════════ #}
+<section class="ag-section">
+  <div class="ag-section__inner">
+    <div class="ag-section__label">Quick start</div>
+    <h2>From clone to offline demo in two minutes</h2>
+    <p class="ag-section__desc">No server, no GPU, and no API key needed for ingest, tests, demo, and retrieval eval.</p>
+    <div class="ag-steps">
+      <div class="ag-step"><div class="ag-step__num">01</div><h4>Clone</h4>
+        <p><code>git clone https://github.com/mamuncseru/Agentic-RAG-Over-Messy-Documents</code></p></div>
+      <div class="ag-step"><div class="ag-step__num">02</div><h4>Install</h4>
+        <p><code>pip install -e . && pip install pytest fastembed</code></p></div>
+      <div class="ag-step"><div class="ag-step__num">03</div><h4>Ingest</h4>
+        <p><code>python scripts/make_sample_pdfs.py && agentic-rag ingest</code></p></div>
+      <div class="ag-step"><div class="ag-step__num">04</div><h4>Verify &amp; run</h4>
+        <p><code>pytest</code> (46 tests) and <code>python examples/offline_demo.py</code></p></div>
+    </div>
+    <a href="getting-started/" class="ag-btn ag-btn--primary">Read the full guide →</a>
+  </div>
+</section>
+{% endblock %}
